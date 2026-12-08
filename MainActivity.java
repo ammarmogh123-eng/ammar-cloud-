@@ -20,7 +20,6 @@ import android.text.InputType;
 public class MainActivity extends Activity {
     static final String DEFAULT_URL = "http://192.168.1.100";   // Ammar Cloud server address
     WebView web;
-    ProgressBar bar;
     ValueCallback<Uri[]> filePicker;
     View customView;
     WebChromeClient.CustomViewCallback customCb;
@@ -32,9 +31,7 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("ac", MODE_PRIVATE);
         root = new FrameLayout(this);
         web = new WebView(this);
-        bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
-        root.addView(bar, new FrameLayout.LayoutParams(-1, 8));
         setContentView(root);
 
         WebSettings s = web.getSettings();
@@ -46,7 +43,7 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptCookie(true);
 
         web.setWebViewClient(new WebViewClient() {
-            @Override public void onPageFinished(WebView v, String u) { bar.setVisibility(View.GONE); }
+            @Override public void onPageFinished(WebView v, String u) { }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame()) {
                     v.loadData("<html dir='rtl'><body style='font-family:sans-serif;text-align:center;padding:40px'>"
@@ -56,7 +53,6 @@ public class MainActivity extends Activity {
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
-            @Override public void onProgressChanged(WebView v, int p) { bar.setVisibility(p < 100 ? View.VISIBLE : View.GONE); bar.setProgress(p); }
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (filePicker != null) filePicker.onReceiveValue(null);
                 filePicker = cb;

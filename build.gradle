@@ -1,4 +1,18 @@
 plugins { id 'com.android.application' version '8.5.2' }
+
+// builds the launcher icon (Ammar Cloud logo) from icon.b64 so no res folders are needed
+def genRes = layout.buildDirectory.dir('genres')
+tasks.register('genIcon') {
+    def src = file('icon.b64')
+    def out = genRes.get().file('mipmap-xxxhdpi/ic_launcher.png').asFile
+    inputs.file(src)
+    outputs.file(out)
+    doLast {
+        out.parentFile.mkdirs()
+        out.bytes = Base64.decoder.decode(src.text.trim())
+    }
+}
+
 android {
     namespace 'com.ammar.cloud'
     compileSdk 34
@@ -6,8 +20,8 @@ android {
         applicationId 'com.ammar.cloud'
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     sourceSets {
@@ -15,6 +29,8 @@ android {
             manifest.srcFile 'AndroidManifest.xml'
             java.srcDirs = ['.']
             java.includes = ['MainActivity.java']
+            res.srcDir genRes
         }
     }
 }
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn 'genIcon' }
